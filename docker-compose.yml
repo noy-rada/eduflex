@@ -1,0 +1,58 @@
+
+services:
+  # Laravel Backend Service
+  backend:
+    build:
+      context: ./backend
+    container_name: laravel-backend
+    volumes:
+      - ./backend:/var/www
+    ports:
+      - "8000:8000"  # Ensure Laravel listens on 8000 inside container
+    environment:
+      - DB_HOST=127.0.0.1
+      - DB_PORT=3306
+      - DB_DATABASE=eduflex
+      - DB_USERNAME=root
+      - DB_PASSWORD=mysql#it@2024
+    networks:
+      - app-network
+    depends_on:
+      - db
+
+  # MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql#it@2024
+      MYSQL_DATABASE: eduflex
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "3300:3306"
+    networks:
+      - app-network
+
+  # React Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+    container_name: react-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - app-network
+    depends_on:
+      - backend
+    command: ["serve", "-s", "dist", "-l", "3000"]  # Serve the production build
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db-data:
